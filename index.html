@@ -1,0 +1,1053 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>PayFix AI — Failed-payment recovery for Indian merchants</title>
+<meta name="description" content="PayFix AI turns a failed-payment complaint into a root cause, urgency score, merchant action plan and a ready-to-send reply in English and Hinglish. Demo by Rohit Nalawade for Razorpay AI Builders." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#061a3a; --navy2:#0a2a5e; --blue:#1f7aff; --blue-dark:#0b5ed7;
+    --mint:#12c48b; --amber:#f5a623; --red:#e5484d; --violet:#7c5cff;
+    --bg:#eef3fb; --surface:#ffffff; --surface2:#f4f8ff; --ink:#0b1f3f; --muted:#5a6b88;
+    --line:#dbe6f5; --chip:#eaf2ff; --shadow:0 18px 45px rgba(6,26,58,.12);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#050f22; --surface:#0b1d3d; --surface2:#0e254c; --ink:#eef4ff; --muted:#a7b8d4;
+      --line:#1d3a68; --chip:#12305f; --shadow:0 18px 45px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+    line-height:1.55; -webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,select,input,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  button,select,input:not([type="checkbox"]){min-height:2.5rem}
+  :focus-visible{outline:3px solid rgba(31,122,255,.55);outline-offset:2px;border-radius:8px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+  /* ---------- Header / hero ---------- */
+  header{
+    background:
+      radial-gradient(720px 340px at 88% -60px, rgba(31,122,255,.5), transparent 62%),
+      radial-gradient(520px 300px at 6% 110%, rgba(18,196,139,.28), transparent 60%),
+      linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%);
+    color:#fff; padding:22px 0 96px;
+  }
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand-mark{
+    width:44px;height:44px;border-radius:13px;flex:none;display:grid;place-items:center;
+    background:linear-gradient(140deg,var(--blue),var(--mint));
+    font-family:"Sora",sans-serif;font-weight:800;font-size:22px;color:#fff;
+    box-shadow:0 8px 22px rgba(31,122,255,.45);
+  }
+  .brand-name{font-family:"Sora",sans-serif;font-weight:800;font-size:22px;letter-spacing:-.02em;line-height:1.1}
+  .brand-sub{font-size:12.5px;color:#b9cdf2;font-weight:600}
+  .builder-badge{
+    display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;
+    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);
+    font-size:13px;font-weight:700;color:#eaf2ff;
+  }
+  .builder-badge .dot{width:8px;height:8px;border-radius:50%;background:var(--mint);flex:none;box-shadow:0 0 0 4px rgba(18,196,139,.25)}
+  .hero{max-width:780px;margin-top:44px}
+  .hero h1{
+    font-family:"Sora",sans-serif;font-weight:800;letter-spacing:-.025em;
+    font-size:clamp(32px,5.4vw,54px);line-height:1.08;margin:0 0 16px;
+  }
+  .hero h1 .hl{color:#6db3ff}
+  .hero h1 .hl2{color:#3fe0b0}
+  .hero p{font-size:clamp(16px,2.2vw,19px);color:#c9dbf7;margin:0;max-width:680px}
+  .hero-points{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+  .hero-points span{
+    font-size:13.5px;font-weight:700;padding:8px 13px;border-radius:999px;
+    background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);color:#eaf2ff;
+  }
+
+  /* ---------- Console ---------- */
+  .console{
+    margin-top:-64px;background:var(--surface);border:1px solid var(--line);
+    border-radius:24px;box-shadow:var(--shadow);overflow:hidden;
+    display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);
+  }
+  .panel{padding:26px}
+  .panel-input{border-right:1px solid var(--line);background:var(--surface)}
+  .panel-output{background:var(--surface2)}
+  .panel h2{font-family:"Sora",sans-serif;font-size:19px;margin:0 0 4px;letter-spacing:-.01em}
+  .panel .lede{color:var(--muted);font-size:14px;margin:0 0 18px}
+  .step-tag{
+    display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;
+    letter-spacing:.08em;text-transform:uppercase;color:var(--blue-dark);
+    background:var(--chip);padding:4px 9px;border-radius:6px;margin-bottom:10px;
+  }
+  @media (prefers-color-scheme: dark){.step-tag{color:#8fc0ff}}
+
+  .samples{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+  .sample{
+    text-align:left;border:1.5px solid var(--line);background:var(--surface2);
+    border-radius:14px;padding:12px 13px;min-height:64px;transition:border-color .15s,transform .15s;
+  }
+  .sample:hover{border-color:var(--blue);transform:translateY(-1px)}
+  .sample.active{border-color:var(--blue);background:var(--chip);box-shadow:inset 0 0 0 1px var(--blue)}
+  .sample b{display:block;font-size:14px;line-height:1.3}
+  .sample small{color:var(--muted);font-weight:700;font-size:12.5px}
+  .sample .amt{font-family:"IBM Plex Mono",monospace;color:var(--blue-dark)}
+  @media (prefers-color-scheme: dark){.sample .amt{color:#8fc0ff}}
+
+  label.field{display:block;font-weight:800;font-size:13.5px;margin:16px 0 7px}
+  label.field small{color:var(--muted);font-weight:600}
+  select,input[type="text"],input[type="number"],textarea{
+    width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);
+    padding:11px 13px;font-size:15px;
+  }
+  textarea{resize:vertical;min-height:104px;line-height:1.5}
+  select:focus,input:focus,textarea:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px rgba(31,122,255,.22)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .amount-wrap{position:relative}
+  .amount-wrap::before{
+    content:"₹";position:absolute;left:13px;top:50%;transform:translateY(-50%);
+    font-weight:800;color:var(--muted);pointer-events:none;
+  }
+  .amount-wrap input{padding-left:30px;font-family:"IBM Plex Mono",monospace;font-weight:600}
+  .segmented{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--surface2);border:1.5px solid var(--line);padding:5px;border-radius:13px}
+  .segmented button{
+    border:0;background:transparent;border-radius:9px;font-weight:800;font-size:13.5px;
+    padding:9px 4px;color:var(--muted);min-height:40px;
+  }
+  .segmented button.active{background:var(--blue);color:#fff;box-shadow:0 4px 12px rgba(31,122,255,.35)}
+  .analyze{
+    width:100%;margin-top:22px;border:0;border-radius:14px;padding:15px 18px;min-height:54px;
+    background:linear-gradient(120deg,var(--blue-dark),var(--blue) 55%,#12a5c4);
+    color:#fff;font-family:"Sora",sans-serif;font-weight:700;font-size:16.5px;
+    box-shadow:0 12px 26px rgba(31,122,255,.35);transition:transform .15s,box-shadow .15s;
+  }
+  .analyze:hover{transform:translateY(-1px);box-shadow:0 16px 32px rgba(31,122,255,.42)}
+  .analyze:active{transform:translateY(0)}
+  .analyze[disabled]{opacity:.75;cursor:wait}
+  .fineprint{font-size:12.5px;color:var(--muted);margin:12px 2px 0;text-align:center}
+  .thinking{display:none;margin-top:16px;border:1.5px dashed var(--line);border-radius:14px;padding:14px 16px;background:var(--surface2)}
+  .thinking.on{display:block}
+  .thinking li{font-size:14px;font-weight:700;color:var(--muted);padding:3px 0;list-style:none}
+  .thinking ul{margin:0;padding:0}
+  .thinking li.done{color:var(--mint)}
+  .thinking li.now{color:var(--blue-dark)}
+  @media (prefers-color-scheme: dark){.thinking li.now{color:#8fc0ff}}
+
+  /* ---------- Output ---------- */
+  .verdict{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+  .verdict-main{flex:1 1 280px;min-width:0}
+  .verdict h3{font-family:"Sora",sans-serif;font-size:23px;margin:2px 0 8px;letter-spacing:-.015em;line-height:1.2}
+  .verdict p{margin:0;color:var(--muted);font-size:15px}
+  .pattern{
+    display:inline-block;margin-top:12px;font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;
+    background:var(--navy);color:#8fc0ff;padding:6px 10px;border-radius:7px;letter-spacing:.03em;
+  }
+  .gauge{flex:none;text-align:center;width:132px}
+  .gauge svg{width:132px;height:84px;display:block}
+  .gauge-score{font-family:"Sora",sans-serif;font-weight:800;font-size:30px;line-height:1;margin-top:-34px}
+  .gauge-label{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;margin-top:16px}
+  .gauge-sub{font-size:12px;color:var(--muted);font-weight:600}
+  .risk-high{color:var(--red)} .risk-med{color:#d9830d} .risk-low{color:var(--mint)}
+
+  .analytics{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0 4px;
+  }
+  .metric{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 14px;min-width:0}
+  .metric .k{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .metric .v{font-family:"Sora",sans-serif;font-weight:800;font-size:20px;margin-top:3px;line-height:1.15}
+  .metric .s{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px}
+  .bar{height:7px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:9px}
+  .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--mint),#3fe0b0);width:0;transition:width .7s ease}
+  .bar.conf i{background:linear-gradient(90deg,var(--blue-dark),var(--blue))}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:14px}
+  .card h4{font-family:"Sora",sans-serif;font-size:15.5px;margin:0 0 12px;display:flex;align-items:center;gap:9px}
+  .card h4 .ic{
+    width:28px;height:28px;border-radius:9px;display:grid;place-items:center;flex:none;
+    background:var(--chip);color:var(--blue-dark);font-size:15px;font-weight:800;
+  }
+  @media (prefers-color-scheme: dark){.card h4 .ic{color:#8fc0ff}}
+  .actions{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+  .actions li{display:flex;gap:12px;align-items:flex-start}
+  .when{
+    flex:none;font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;
+    padding:5px 8px;border-radius:7px;background:var(--chip);color:var(--blue-dark);
+    min-width:86px;text-align:center;margin-top:1px;
+  }
+  @media (prefers-color-scheme: dark){.when{color:#8fc0ff}}
+  .when.urgent{background:#fde8e9;color:#b4232a}
+  .actions b{display:block;font-size:14.5px}
+  .actions span{color:var(--muted);font-size:13.5px}
+  .factors{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+  .factors span{font-size:12.5px;font-weight:700;background:var(--surface2);border:1px solid var(--line);padding:5px 10px;border-radius:999px}
+
+  .reply-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .reply-head h4{margin:0}
+  .tabs{display:flex;background:var(--surface2);border:1.5px solid var(--line);border-radius:11px;padding:4px;gap:4px}
+  .tabs button{border:0;background:transparent;border-radius:8px;font-weight:800;font-size:13.5px;padding:8px 14px;color:var(--muted);min-height:38px}
+  .tabs button.active{background:var(--navy);color:#fff}
+  .tone-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+  .tone-row button{
+    border:1.5px solid var(--line);background:var(--surface);border-radius:999px;
+    font-size:13px;font-weight:800;padding:8px 14px;min-height:38px;color:var(--muted);
+  }
+  .tone-row button.active{border-color:var(--mint);color:#0a7d57;background:#e6f8f1}
+  @media (prefers-color-scheme: dark){.tone-row button.active{color:#3fe0b0;background:#0a2e28}}
+  .reply-box{
+    background:var(--surface2);border:1px solid var(--line);border-radius:14px;
+    padding:16px;font-size:15px;line-height:1.65;white-space:pre-wrap;word-wrap:break-word;
+  }
+  .reply-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:13px}
+  .btn-copy{
+    border:0;border-radius:11px;padding:11px 18px;min-height:44px;font-weight:800;font-size:14.5px;
+    background:var(--mint);color:#fff;box-shadow:0 8px 18px rgba(18,196,139,.32);
+  }
+  .btn-ghost{
+    border:1.5px solid var(--line);background:var(--surface);border-radius:11px;
+    padding:11px 16px;min-height:44px;font-weight:800;font-size:14.5px;
+  }
+  .btn-ghost:hover{border-color:var(--blue)}
+  .fade-in{animation:fadeUp .45s ease both}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){
+    .fade-in{animation:none} html{scroll-behavior:auto} .bar i{transition:none}
+  }
+
+  /* ---------- Below fold ---------- */
+  .section{padding:52px 0 6px}
+  .section h2{font-family:"Sora",sans-serif;font-size:clamp(24px,3.6vw,32px);letter-spacing:-.02em;margin:0 0 8px}
+  .section .sub{color:var(--muted);max-width:680px;margin:0 0 24px;font-size:16px}
+  .how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .how-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .how-card .n{
+    font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:13px;color:#fff;
+    background:linear-gradient(135deg,var(--blue-dark),var(--blue));width:34px;height:34px;
+    border-radius:11px;display:grid;place-items:center;margin-bottom:14px;
+  }
+  .how-card h3{font-family:"Sora",sans-serif;font-size:17px;margin:0 0 7px}
+  .how-card p{margin:0;color:var(--muted);font-size:14.5px}
+
+  .queue-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .queue-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .queue-head h3{font-family:"Sora",sans-serif;margin:0;font-size:17px}
+  .queue-head p{margin:2px 0 0;color:var(--muted);font-size:13.5px}
+  .queue-list{list-style:none;margin:0;padding:8px}
+  .queue-list li{margin:0}
+  .queue-item{
+    width:100%;display:flex;align-items:center;gap:14px;text-align:left;border:0;background:transparent;
+    padding:12px 14px;border-radius:13px;min-height:56px;
+  }
+  .queue-item:hover{background:var(--surface2)}
+  .q-risk{
+    flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;
+    font-family:"Sora",sans-serif;font-weight:800;font-size:16px;color:#fff;
+  }
+  .q-main{flex:1;min-width:0}
+  .q-main b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .q-main small{color:var(--muted);font-weight:600}
+  .q-amt{font-family:"IBM Plex Mono",monospace;font-weight:600;flex:none}
+  .q-sla{flex:none;font-size:12px;font-weight:800;padding:5px 9px;border-radius:7px;background:var(--chip);color:var(--blue-dark)}
+  @media (prefers-color-scheme: dark){.q-sla{color:#8fc0ff}}
+
+  footer{margin-top:56px;background:var(--navy);color:#c9dbf7;padding:36px 0 44px}
+  footer .wrap{display:flex;justify-content:space-between;gap:22px;flex-wrap:wrap}
+  footer b{color:#fff;font-family:"Sora",sans-serif}
+  footer p{margin:6px 0 0;font-size:14px;max-width:560px}
+  footer .credit{font-size:14px;text-align:right}
+  footer .credit b{font-size:16px}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,80px);background:var(--navy);color:#fff;font-weight:800;font-size:14.5px;
+    padding:13px 20px;border-radius:13px;box-shadow:0 16px 36px rgba(0,0,0,.35);z-index:50;
+    opacity:0;transition:transform .3s ease,opacity .3s ease;max-width:calc(100vw - 32px);text-align:center;
+  }
+  .toast.show{transform:translate(-50%,0);opacity:1}
+
+  @media (max-width:900px){
+    .console{grid-template-columns:1fr}
+    .panel-input{border-right:0;border-bottom:1px solid var(--line)}
+    .analytics{grid-template-columns:1fr 1fr}
+    .how{grid-template-columns:1fr}
+    header{padding-bottom:84px}
+  }
+  @media (max-width:520px){
+    .wrap{padding:0 14px}
+    .panel{padding:20px 16px}
+    .samples{grid-template-columns:1fr 1fr}
+    .row2{grid-template-columns:1fr}
+    .segmented{grid-template-columns:repeat(4,1fr)}
+    .segmented button{font-size:12.5px;padding:9px 2px}
+    .verdict{flex-direction:column}
+    .gauge{margin:0 auto}
+    .when{min-width:74px}
+    .q-sla{display:none}
+    footer .credit{text-align:left}
+    .builder-badge{font-size:12px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">₹</div>
+        <div>
+          <div class="brand-name">PayFix AI</div>
+          <div class="brand-sub">Failed-payment recovery copilot</div>
+        </div>
+      </div>
+      <div class="builder-badge"><span class="dot" aria-hidden="true"></span>Demo built by Rohit Nalawade for Razorpay AI Builders</div>
+    </div>
+
+    <div class="hero">
+      <h1>Turn a failed payment into a <span class="hl">recovered customer</span> — in <span class="hl2">10 seconds.</span></h1>
+      <p>Every Indian merchant knows the message: <em>“Paise kat gaye, order nahi aaya.”</em> PayFix AI reads that complaint, finds the likely root cause, scores how urgent it is, and drafts the reply — in English and Hinglish — before the customer files a chargeback or walks away.</p>
+      <div class="hero-points">
+        <span>UPI · Cards · Netbanking · Wallets</span>
+        <span>Root cause + urgency score</span>
+        <span>English + Hinglish replies</span>
+        <span>No sign-up — try it below</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="console" aria-label="PayFix AI live demo">
+    <!-- INPUT -->
+    <div class="panel panel-input">
+      <span class="step-tag">Step 1 · The complaint</span>
+      <h2>What did the customer say?</h2>
+      <p class="lede">Tap a sample scenario, or paste a real complaint and let PayFix AI figure it out.</p>
+
+      <div class="samples" id="samples" role="group" aria-label="Sample scenarios"></div>
+
+      <label class="field" for="scenario">Failure type <small>(or leave on auto-detect)</small></label>
+      <select id="scenario">
+        <option value="auto">Auto-detect from the complaint</option>
+        <option value="upi_timeout">UPI timeout — money debited, order not confirmed</option>
+        <option value="card_declined">Card declined at checkout</option>
+        <option value="netbanking_drop">Netbanking page dropped / session expired</option>
+        <option value="refund_delayed">Refund initiated but not received</option>
+        <option value="duplicate_debit">Duplicate debit — charged twice</option>
+      </select>
+
+      <label class="field" id="method-label">Payment method</label>
+      <div class="segmented" id="methods" role="group" aria-labelledby="method-label">
+        <button type="button" data-method="UPI" class="active">UPI</button>
+        <button type="button" data-method="Card">Card</button>
+        <button type="button" data-method="Netbanking">Netbanking</button>
+        <button type="button" data-method="Wallet">Wallet</button>
+      </div>
+
+      <div class="row2">
+        <div>
+          <label class="field" for="amount">Amount</label>
+          <div class="amount-wrap"><input type="number" id="amount" min="1" step="1" value="1499" inputmode="numeric"></div>
+        </div>
+        <div>
+          <label class="field" for="custName">Customer name <small>(optional)</small></label>
+          <input type="text" id="custName" value="Priya Sharma" autocomplete="off">
+        </div>
+      </div>
+
+      <label class="field" for="orderId">Order ID <small>(optional)</small></label>
+      <input type="text" id="orderId" value="ORD-78412" autocomplete="off">
+
+      <label class="field" for="complaint">Customer complaint</label>
+      <textarea id="complaint">Hi, I paid ₹1,499 via UPI 2 hours ago. Money got debited from my account but the order is still showing payment pending. Please help, this is urgent!</textarea>
+
+      <button type="button" class="analyze" id="analyzeBtn">Analyse &amp; draft reply →</button>
+
+      <div class="thinking" id="thinking" aria-hidden="true">
+        <ul>
+          <li data-step="0">Reading the complaint &amp; sentiment…</li>
+          <li data-step="1">Matching against known failure patterns…</li>
+          <li data-step="2">Scoring urgency &amp; recovery odds…</li>
+          <li data-step="3">Drafting replies in English + Hinglish…</li>
+        </ul>
+      </div>
+
+      <p class="fineprint">Runs 100% in your browser — no API keys, no backend, nothing you type leaves this page.</p>
+    </div>
+
+    <!-- OUTPUT -->
+    <div class="panel panel-output" id="output" aria-live="polite">
+      <span class="step-tag">Step 2 · The fix</span>
+      <h2>Diagnosis &amp; next best action</h2>
+      <p class="lede" id="outputLede">Instant triage your support team can act on.</p>
+
+      <div id="result">
+        <div class="verdict">
+          <div class="verdict-main">
+            <h3 id="rTitle">—</h3>
+            <p id="rCause">—</p>
+            <span class="pattern" id="rPattern">—</span>
+            <div class="factors" id="rFactors"></div>
+          </div>
+          <div class="gauge" role="img" aria-label="Urgency score">
+            <svg viewBox="0 0 132 84" aria-hidden="true">
+              <path d="M14 78 A54 54 0 0 1 118 78" fill="none" stroke="var(--line)" stroke-width="13" stroke-linecap="round"/>
+              <path id="gaugeArc" d="M14 78 A54 54 0 0 1 118 78" fill="none" stroke="var(--amber)" stroke-width="13" stroke-linecap="round"
+                    stroke-dasharray="170" stroke-dashoffset="170" style="transition:stroke-dashoffset .8s ease, stroke .3s"/>
+            </svg>
+            <div class="gauge-score" id="rScore">–</div>
+            <div class="gauge-label" id="rScoreLabel">Urgency</div>
+            <div class="gauge-sub">out of 100</div>
+          </div>
+        </div>
+
+        <div class="analytics">
+          <div class="metric">
+            <div class="k">Recovery probability</div>
+            <div class="v" id="mRecovery">–</div>
+            <div class="bar"><i id="mRecoveryBar"></i></div>
+            <div class="s" id="mRecoverySub">chance the customer stays</div>
+          </div>
+          <div class="metric">
+            <div class="k">Diagnosis confidence</div>
+            <div class="v" id="mConfidence">–</div>
+            <div class="bar conf"><i id="mConfidenceBar"></i></div>
+            <div class="s">pattern match strength</div>
+          </div>
+          <div class="metric">
+            <div class="k">First-response SLA</div>
+            <div class="v" id="mSla">–</div>
+            <div class="s" id="mSlaSub">reply within this window</div>
+          </div>
+          <div class="metric">
+            <div class="k">Money back by</div>
+            <div class="v" id="mWindow" style="font-size:16.5px;padding-top:4px">–</div>
+            <div class="s" id="mChannel">best channel: WhatsApp</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4><span class="ic" aria-hidden="true">➜</span>Next best action for the merchant</h4>
+          <ol class="actions" id="rActions"></ol>
+        </div>
+
+        <div class="card">
+          <div class="reply-head">
+            <h4><span class="ic" aria-hidden="true">✎</span>Ready-to-send customer reply</h4>
+            <div class="tabs" role="tablist" aria-label="Reply language">
+              <button type="button" role="tab" id="tabEn" class="active" aria-selected="true">English</button>
+              <button type="button" role="tab" id="tabHi" aria-selected="false">Hinglish</button>
+            </div>
+          </div>
+          <div class="tone-row" id="tones" role="group" aria-label="Reply tone">
+            <button type="button" data-tone="empathetic" class="active">Empathetic</button>
+            <button type="button" data-tone="short">Short · WhatsApp</button>
+            <button type="button" data-tone="formal">Formal · Email</button>
+          </div>
+          <div class="reply-box" id="replyBox"></div>
+          <div class="reply-actions">
+            <button type="button" class="btn-copy" id="copyReply">Copy reply</button>
+            <button type="button" class="btn-ghost" id="copyPlan">Copy full action plan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section">
+    <h2>How PayFix AI thinks</h2>
+    <p class="sub">A support agent shouldn’t need to be a payments engineer. PayFix AI does the engineering read, then hands over a human reply.</p>
+    <div class="how">
+      <div class="how-card">
+        <div class="n">1</div>
+        <h3>Classify the failure</h3>
+        <p>Keywords, payment method, amount and wait-time are matched against known Indian payment failure patterns — UPI timeouts, issuer declines, netbanking drops, stuck refunds and duplicate debits.</p>
+      </div>
+      <div class="how-card">
+        <div class="n">2</div>
+        <h3>Score the urgency</h3>
+        <p>Amount at stake, hours already waited and customer sentiment combine into one urgency score, so the angriest ₹4,999 duplicate debit jumps ahead of a calm ₹199 decline.</p>
+      </div>
+      <div class="how-card">
+        <div class="n">3</div>
+        <h3>Draft the recovery</h3>
+        <p>The merchant gets a timed action plan; the customer gets a clear, empathetic reply with a real timeline — in English or the Hinglish they actually chat in.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRIAGE QUEUE -->
+  <section class="section">
+    <h2>Live triage queue</h2>
+    <p class="sub">Every case you analyse lands here, auto-sorted by urgency — exactly how a merchant’s morning inbox should look. Tap any case to reopen it.</p>
+    <div class="queue-card">
+      <div class="queue-head">
+        <div>
+          <h3>Session queue</h3>
+          <p id="queueMeta">Cases analysed in this demo session, highest urgency first.</p>
+        </div>
+        <button type="button" class="btn-ghost" id="clearQueue">Clear queue</button>
+      </div>
+      <ul class="queue-list" id="queueList"></ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <b>PayFix AI</b>
+      <p>A working prototype of an AI copilot that helps Indian merchants recover failed payments instead of losing the customer. Diagnosis, urgency scoring and bilingual reply drafting run entirely client-side in this demo.</p>
+    </div>
+    <div class="credit">
+      Built by <b>Rohit Nalawade</b><br>
+      for the Razorpay AI Builders challenge<br>
+      B.Tech IT, Manipal University Jaipur ’27
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- Data: failure patterns ---------------- */
+  var PATTERNS = {
+    upi_timeout: {
+      title: "UPI timeout — debited, order unconfirmed",
+      pattern: "UPI_TIMEOUT · BANK_SIDE_PENDING",
+      cause: "The customer’s bank debited the amount, but the UPI collect/status callback timed out before your system could confirm the order. The money is almost certainly safe — it will either settle to you or auto-reverse to the customer. This is the single most common “paise kat gaye” complaint in India.",
+      baseRisk: 62, baseRecovery: 86, sla: "30 min", window: "Auto-reversal in 2–5 business days",
+      channel: "WhatsApp",
+      actions: [
+        ["NOW", "Check payment status by UTR / order ID", "Look up the transaction in your gateway dashboard. If it shows “pending”, do not ask the customer to pay again."],
+        ["≤ 30 MIN", "Send the reply below + hold the order", "Reserve the item for 24 hours so the customer doesn’t lose the product while the bank settles."],
+        ["IF UNRESOLVED", "Escalate with the UTR number", "After 24 hours with no settlement, raise a ticket with your payment partner quoting the UTR — that’s the key banks trace on."]
+      ],
+      keywords: ["debited","pending","timeout","timed out","upi","kat gaye","deducted","order not","not confirmed","stuck","processing"]
+    },
+    card_declined: {
+      title: "Card declined by the issuing bank",
+      pattern: "CARD_DECLINED · ISSUER_RISK_OR_LIMIT",
+      cause: "The issuing bank refused the authorisation — most often a transaction limit, insufficient balance, or the bank’s fraud-risk check on a first purchase. No money has left the customer’s account; any hold will release automatically. The fix is a guided retry, not a refund.",
+      baseRisk: 36, baseRecovery: 72, sla: "4 hours", window: "No debit — hold releases in 3–7 days",
+      channel: "WhatsApp / SMS payment link",
+      actions: [
+        ["NOW", "Send a fresh payment link", "Offer UPI as the first option — it bypasses card limits entirely and converts best on retry."],
+        ["≤ 1 HOUR", "Nudge with a small incentive if cart is high-value", "A free-shipping code recovers a surprising share of declined checkouts."],
+        ["IF UNRESOLVED", "Suggest enabling online transactions", "Many Indian debit cards ship with e-commerce transactions off — the customer can enable it in their banking app."]
+      ],
+      keywords: ["declined","decline","card failed","transaction failed","limit","insufficient","rejected","not going through","otp"]
+    },
+    netbanking_drop: {
+      title: "Netbanking session dropped mid-payment",
+      pattern: "NETBANKING_DROP · SESSION_EXPIRED",
+      cause: "The customer was redirected to their bank’s page and the session expired or the bank page failed to return them to your store. Netbanking has the weakest success rate of any Indian payment method, and the debit status is often ambiguous for a few hours.",
+      baseRisk: 54, baseRecovery: 78, sla: "1 hour", window: "Auto-reversal in 3–7 business days if debited",
+      channel: "Email + WhatsApp",
+      actions: [
+        ["NOW", "Verify debit status before asking for re-payment", "Check the transaction state in your dashboard; if “pending”, wait for the bank’s final status."],
+        ["≤ 1 HOUR", "Send a UPI-first payment link", "Steer the retry away from netbanking — same customer, far higher success rate."],
+        ["IF UNRESOLVED", "Share the bank reference number", "Give the customer the reference to quote to their bank if a debit is visible on their statement."]
+      ],
+      keywords: ["netbanking","net banking","bank page","session expired","redirect","blank page","dropped","bank website"]
+    },
+    refund_delayed: {
+      title: "Refund initiated, bank hasn’t posted it",
+      pattern: "REFUND_DELAYED · BANK_POSTING_LAG",
+      cause: "You have already sent the money back — it is sitting in the banking system between your gateway and the customer’s bank. Refunds to UPI usually land in 2–5 business days; cards can take 5–7. The customer can’t see this progress, so silence reads as “they kept my money”.",
+      baseRisk: 72, baseRecovery: 89, sla: "2 hours", window: "Posts within 5–7 business days of initiation",
+      channel: "WhatsApp with ARN / RRN",
+      actions: [
+        ["NOW", "Share the ARN / RRN number", "This is the proof-of-refund reference the customer’s bank can trace. It ends most arguments instantly."],
+        ["≤ 2 HOURS", "Confirm the exact expected date", "Give a calendar date, not “few days”. Vagueness is what turns a delay into a chargeback."],
+        ["IF UNRESOLVED", "Offer store credit as a bridge", "If the date passes, offer instant store credit while the bank posting completes — cheaper than losing the customer."]
+      ],
+      keywords: ["refund","not received","money back","returned","waiting for refund","refund nahi","7 days","business days"]
+    },
+    duplicate_debit: {
+      title: "Duplicate debit — customer charged twice",
+      pattern: "DUPLICATE_DEBIT · DOUBLE_CAPTURE",
+      cause: "Two captures were made for one order — typically a retry after a timeout where the first attempt had actually succeeded. One charge is legitimate; the second must be refunded proactively. This is the highest-trust-risk failure: handled fast, it builds loyalty; handled slowly, it becomes a chargeback and a public complaint.",
+      baseRisk: 86, baseRecovery: 92, sla: "15 min", window: "Duplicate refunded in 2–5 business days",
+      channel: "Phone call + WhatsApp",
+      actions: [
+        ["NOW", "Initiate the duplicate refund immediately", "Don’t wait for the customer to prove it — verify both transaction IDs and refund the second capture."],
+        ["≤ 15 MIN", "Call, don’t just message", "A 60-second call with the refund reference converts your angriest customer into your most relieved one."],
+        ["TODAY", "Add an idempotency check", "Block a second capture for the same order ID at checkout so this can never repeat."]
+      ],
+      keywords: ["twice","double","duplicate","two times","charged twice","2 times","do baar","both deducted"]
+    },
+    generic: {
+      title: "Payment issue — needs a closer look",
+      pattern: "UNCLASSIFIED · MANUAL_REVIEW",
+      cause: "The complaint doesn’t match a known failure pattern strongly enough to auto-diagnose. PayFix AI still scores urgency and drafts a safe holding reply, but a human should verify the transaction status before promising a timeline.",
+      baseRisk: 50, baseRecovery: 70, sla: "1 hour", window: "Confirm after status check",
+      channel: "WhatsApp",
+      actions: [
+        ["NOW", "Look up the transaction by order ID", "Confirm whether money was captured, is pending, or never moved."],
+        ["≤ 1 HOUR", "Send the holding reply below", "Acknowledge, give a callback time, and keep it."],
+        ["IF UNRESOLVED", "Escalate to your payment partner", "Share the transaction ID and customer’s bank details for tracing."]
+      ],
+      keywords: []
+    }
+  };
+
+  var SAMPLES = [
+    { label:"UPI timeout", sub:"Debited, order pending", scenario:"upi_timeout", method:"UPI", amount:1499,
+      name:"Priya Sharma", order:"ORD-78412",
+      text:"Hi, I paid ₹1,499 via UPI 2 hours ago. Money got debited from my account but the order is still showing payment pending. Please help, this is urgent!" },
+    { label:"Duplicate debit", sub:"Charged twice, angry", scenario:"duplicate_debit", method:"Card", amount:4999,
+      name:"Amit Verma", order:"ORD-78455",
+      text:"This is fraud! I was charged twice for the same order — ₹4,999 deducted two times from my card. I want my money back today or I will complain to my bank and consumer court." },
+    { label:"Refund delayed", sub:"Waiting 6 days", scenario:"refund_delayed", method:"UPI", amount:2750,
+      name:"Sneha Kulkarni", order:"ORD-77901",
+      text:"You said my refund of ₹2,750 was initiated 6 days ago but I still have not received it. Every day support says wait. Where is my money?" },
+    { label:"Card declined", sub:"Checkout failing", scenario:"card_declined", method:"Card", amount:899,
+      name:"Rahul Mehta", order:"ORD-78520",
+      text:"My card keeps getting declined at checkout for ₹899 even though I have enough balance. Tried 3 times. I really want this product, please help." }
+  ];
+
+  /* ---------------- State ---------------- */
+  var state = { method:"UPI", lang:"en", tone:"empathetic", current:null, queue:[] };
+
+  /* ---------------- DOM helpers ---------------- */
+  function $(id){ return document.getElementById(id); }
+  function inr(n){
+    n = Math.max(0, Math.round(Number(n) || 0));
+    return "₹" + n.toLocaleString("en-IN");
+  }
+  function firstName(full){
+    var f = (full || "").trim().split(/\s+/)[0];
+    return f || "there";
+  }
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+  }
+  function copyText(text, msg){
+    function done(){ toast(msg); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch(e){ toast("Select the text and copy it manually."); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  /* ---------------- Classifier ---------------- */
+  function classify(text, chosen, method){
+    if (chosen && chosen !== "auto") return { key: chosen, confidence: 96 };
+    var t = " " + text.toLowerCase() + " ";
+    var best = "generic", bestScore = 0, total = 0;
+    Object.keys(PATTERNS).forEach(function(key){
+      if (key === "generic") return;
+      var score = 0;
+      PATTERNS[key].keywords.forEach(function(kw){
+        if (t.indexOf(kw) !== -1) score += kw.length > 6 ? 3 : 2;
+      });
+      if (key === "upi_timeout" && method === "UPI") score += 1;
+      if (key === "card_declined" && method === "Card") score += 1;
+      if (key === "netbanking_drop" && method === "Netbanking") score += 2;
+      total += score;
+      if (score > bestScore){ bestScore = score; best = key; }
+    });
+    if (bestScore === 0) return { key:"generic", confidence: 42 };
+    var conf = Math.min(97, 58 + bestScore * 6 + (total > bestScore ? 0 : 6));
+    return { key: best, confidence: conf };
+  }
+
+  function waitHours(text){
+    var t = text.toLowerCase(), m;
+    if ((m = t.match(/(\d+)\s*(day|days|din)/))) return parseInt(m[1],10) * 24;
+    if ((m = t.match(/(\d+)\s*(hour|hours|hr|hrs|ghante)/))) return parseInt(m[1],10);
+    if (t.indexOf("yesterday") !== -1 || t.indexOf("kal") !== -1) return 24;
+    if (t.indexOf("week") !== -1) return 24 * 7;
+    return 0;
+  }
+
+  function sentiment(text){
+    var t = text.toLowerCase(), score = 0, hits = [];
+    var angry = ["fraud","cheat","scam","consumer court","complaint","angry","worst","never again","legal","police","chargeback","dispute"];
+    var stressed = ["urgent","please help","stuck","waiting","still","every day","tried 3","frustrated","pareshan"];
+    angry.forEach(function(w){ if (t.indexOf(w) !== -1){ score += 9; hits.push("escalation language"); } });
+    stressed.forEach(function(w){ if (t.indexOf(w) !== -1){ score += 4; hits.push("visible stress"); } });
+    if ((text.match(/!/g) || []).length >= 2){ score += 4; hits.push("high emotion"); }
+    return { score: Math.min(score, 22), hits: hits };
+  }
+
+  function analyse(input){
+    var cls = classify(input.text, input.scenario, input.method);
+    var p = PATTERNS[cls.key];
+    var amount = Math.max(0, Number(input.amount) || 0);
+    var hrs = waitHours(input.text);
+    var sent = sentiment(input.text);
+
+    var risk = p.baseRisk + sent.score;
+    var factors = [];
+    if (amount >= 10000){ risk += 12; factors.push(inr(amount) + " at stake"); }
+    else if (amount >= 5000){ risk += 8; factors.push(inr(amount) + " at stake"); }
+    else if (amount >= 2000){ risk += 4; factors.push(inr(amount) + " at stake"); }
+    else if (amount > 0 && amount < 500){ risk -= 4; factors.push("small ticket size"); }
+    if (hrs >= 72){ risk += 12; factors.push("waiting " + Math.round(hrs/24) + " days"); }
+    else if (hrs >= 24){ risk += 8; factors.push("waiting over a day"); }
+    else if (hrs >= 2){ risk += 4; factors.push("waiting " + hrs + " hrs"); }
+    sent.hits.slice(0,2).forEach(function(h){ if (factors.indexOf(h) === -1) factors.push(h); });
+    if (cls.key === "duplicate_debit") factors.push("trust-critical failure");
+    if (cls.key === "refund_delayed") factors.push("money already owed back");
+    risk = Math.max(5, Math.min(98, Math.round(risk)));
+
+    var recovery = p.baseRecovery - Math.max(0, (risk - 70)) * 0.35 + (cls.confidence - 80) * 0.08;
+    recovery = Math.max(38, Math.min(97, Math.round(recovery)));
+
+    var sla = risk >= 85 ? "15 min" : risk >= 70 ? "30 min" : risk >= 50 ? "1 hour" : p.sla;
+
+    return {
+      key: cls.key, pattern: p, confidence: cls.confidence, risk: risk,
+      recovery: recovery, sla: sla, factors: factors.slice(0,4),
+      input: input, amount: amount
+    };
+  }
+
+  /* ---------------- Reply drafting ---------------- */
+  function replyFor(result, lang, tone){
+    var i = result.input, amt = inr(result.amount), name = firstName(i.name);
+    var orderBit = i.order ? " (Order " + i.order + ")" : "";
+    var orderBitHi = i.order ? " (Order " + i.order + ")" : "";
+    var k = result.key;
+
+    var en = {
+      upi_timeout: {
+        empathetic: "Hi " + name + ", I’m really sorry for the worry this has caused. I checked your payment" + orderBit + " — your " + amt + " was debited by your bank, but the confirmation didn’t reach us in time, which is why the order shows as pending.\n\nYour money is safe. It will either confirm against your order within 24 hours or auto-reverse to your account in 2–5 business days — you don’t need to pay again. I’ve also reserved your item so you don’t lose it.\n\nI’ll personally update you by tomorrow, whatever the status. Thank you for your patience. 🙏",
+        short: "Hi " + name + ", sorry about this! Your " + amt + " UPI payment" + orderBit + " was debited but the bank’s confirmation timed out. Please don’t pay again — it will confirm in 24 hrs or auto-refund in 2–5 business days. Your item is reserved, and I’ll update you by tomorrow. 🙏",
+        formal: "Dear " + name + ",\n\nThank you for bringing this to our attention, and please accept our apologies for the inconvenience. Our records show that your " + amt + " UPI payment" + orderBit + " was debited by your bank, but the payment confirmation timed out before reaching our system.\n\nThe amount will either be confirmed against your order within 24 hours or automatically reversed to your account within 2–5 business days. No further action is required from your side, and your order has been placed on hold in the meantime.\n\nWe will update you on the final status by tomorrow.\n\nWarm regards,\nCustomer Support Team"
+      },
+      card_declined: {
+        empathetic: "Hi " + name + ", sorry the checkout is giving you trouble — that’s frustrating, especially when you have the balance. I checked: your bank declined the " + amt + " card payment" + orderBit + " at their end (this is usually a card limit or an online-transactions setting). No money has been deducted.\n\nThe quickest fix: I’ve sent you a fresh payment link — paying via UPI on it bypasses card limits completely. Your cart is saved exactly as you left it.\n\nTry it when you’re ready, and ping me here if anything still blocks you. We’ll get this order through. 🙂",
+        short: "Hi " + name + ", your bank declined the " + amt + " card payment" + orderBit + " (usually a limit/online-transaction setting) — no money was deducted. I’ve sent a fresh payment link; UPI on it works instantly. Your cart is saved. Ping me if it still fails! 🙂",
+        formal: "Dear " + name + ",\n\nWe are sorry for the difficulty at checkout. The " + amt + " card payment" + orderBit + " was declined by your issuing bank, which typically occurs due to transaction limits or online transactions being disabled on the card. Please be assured that no amount has been deducted from your account.\n\nWe have emailed you a secure payment link to complete your purchase, including a UPI option. Your cart has been preserved.\n\nPlease let us know if we can assist further.\n\nWarm regards,\nCustomer Support Team"
+      },
+      netbanking_drop: {
+        empathetic: "Hi " + name + ", I’m sorry about that — netbanking pages dropping mid-payment is a known headache, and it’s not your fault. Your " + amt + " payment" + orderBit + " didn’t complete because the bank session expired before returning you to our store.\n\nI’m verifying whether any debit went through. If it did, it will auto-reverse in 3–7 business days. Meanwhile, I’ve sent you a fresh payment link — UPI on it is far more reliable than netbanking, and your cart is saved.\n\nI’ll confirm the debit status to you within the hour.",
+        short: "Hi " + name + ", sorry — your bank’s netbanking session expired mid-payment" + orderBit + ", so the " + amt + " payment didn’t complete. I’m checking if any debit went through (auto-reverses in 3–7 days if yes). Sent you a fresh link — UPI there is much smoother. Update within the hour. 🙏",
+        formal: "Dear " + name + ",\n\nPlease accept our apologies for the interrupted payment. Your " + amt + " netbanking transaction" + orderBit + " could not be completed as the bank session expired during processing.\n\nWe are verifying the debit status with our payment partner. If any amount was debited, it will be automatically reversed within 3–7 business days. A fresh payment link, including a UPI option, has been sent to you to complete your order.\n\nWe will confirm the status within one hour.\n\nWarm regards,\nCustomer Support Team"
+      },
+      refund_delayed: {
+        empathetic: "Hi " + name + ", you’re right to chase this, and I’m sorry you’ve had to. I checked personally: your refund of " + amt + orderBit + " has been sent from our side and is currently with your bank, which is why it hasn’t reflected yet.\n\nI’m sharing the refund reference number (ARN) with this message — your bank can trace it instantly. It should post to your account within the next 2 business days at the latest.\n\nIf it hasn’t arrived by then, message me here and I’ll escalate it the same day — you won’t have to follow up again.",
+        short: "Hi " + name + ", sorry for the wait. Your " + amt + " refund" + orderBit + " is already sent from our side and is with your bank. Sharing the ARN reference here so your bank can trace it — it should reflect within 2 business days. If not, ping me and I’ll escalate same-day. 🙏",
+        formal: "Dear " + name + ",\n\nThank you for your patience, and please accept our apologies for the delay. We confirm that your refund of " + amt + orderBit + " has been processed from our end and is currently awaiting posting by your bank.\n\nThe Acquirer Reference Number (ARN) for this refund is enclosed, which your bank can use to trace the credit. The amount is expected to reflect in your account within two business days.\n\nShould it not, please reply to this email and we will escalate immediately.\n\nWarm regards,\nCustomer Support Team"
+      },
+      duplicate_debit: {
+        empathetic: "Hi " + name + ", I completely understand your anger — being charged " + amt + " twice for one order" + orderBit + " is unacceptable, and I’m sorry.\n\nI’ve verified both transactions at my end: one is your actual payment, and the second was a duplicate capture. I have already initiated a full refund of the duplicate " + amt + " — it will reach your account in 2–5 business days, and I’m sharing the refund reference with this message.\n\nYou don’t need to raise a dispute with your bank. I’ll check in with you until the money is back. Thank you for flagging this to us directly.",
+        short: "Hi " + name + ", I’m really sorry — you were charged " + amt + " twice for one order" + orderBit + ". I’ve verified it and already initiated a full refund of the duplicate charge; it’ll reach you in 2–5 business days. Sharing the refund reference here. No need to dispute with your bank — I’ll follow up till it lands. 🙏",
+        formal: "Dear " + name + ",\n\nPlease accept our sincere apologies. You were charged " + amt + " twice for a single order" + orderBit + " due to a duplicate capture in our payment system.\n\nWe have verified both transactions and initiated a full refund of the duplicate charge. The amount will be credited to your account within 2–5 business days, and the refund reference is enclosed for your records.\n\nNo action is required from your side. We will confirm once the credit is complete.\n\nWarm regards,\nCustomer Support Team"
+      },
+      generic: {
+        empathetic: "Hi " + name + ", I’m sorry about this payment trouble" + orderBit + " — I understand how stressful it is when money and orders don’t line up. I’ve picked up your case personally and I’m verifying the exact status of your " + amt + " payment with our payment partner right now.\n\nI’ll update you within 1 hour with a clear answer and next step — you won’t need to chase us. Thank you for your patience. 🙏",
+        short: "Hi " + name + ", sorry about this. I’m personally checking the status of your " + amt + " payment" + orderBit + " right now and will update you within 1 hour with a clear next step. 🙏",
+        formal: "Dear " + name + ",\n\nThank you for contacting us, and please accept our apologies for the inconvenience regarding your " + amt + " payment" + orderBit + ".\n\nWe are verifying the transaction status with our payment partner and will update you within one hour with the outcome and next steps.\n\nWarm regards,\nCustomer Support Team"
+      }
+    };
+
+    var hi = {
+      upi_timeout: {
+        empathetic: "Namaste " + name + " ji, pareshan hone ke liye dil se sorry. Maine aapka payment" + orderBitHi + " check kiya — " + amt + " aapke bank se kat gaya hai, lekin bank ki confirmation time par hum tak nahi pahunchi, isiliye order pending dikh raha hai.\n\nAapke paise bilkul safe hain. Ya toh 24 ghante mein order confirm ho jayega, ya 2–5 business days mein paise apne aap aapke account mein wapas aa jayenge. Dobara payment bilkul mat kijiye. Maine aapka item bhi reserve kar diya hai.\n\nKal tak main khud aapko update dunga/dungi, status jo bhi ho. Dhanyavaad aapke patience ke liye. 🙏",
+        short: "Namaste " + name + " ji, sorry is pareshaani ke liye! Aapka " + amt + " ka UPI payment" + orderBitHi + " kat gaya hai lekin bank confirmation timeout ho gaya. Dobara pay mat kijiye — 24 ghante mein confirm hoga ya 2–5 din mein auto-refund aa jayega. Item reserve kar diya hai, kal tak update dunga/dungi. 🙏",
+        formal: "Namaste " + name + " ji,\n\nIs asuvidha ke liye hum kshama chahte hain. Aapka " + amt + " ka UPI payment" + orderBitHi + " aapke bank se debit ho gaya hai, kintu bank ki pushti samay par hamare system tak nahi pahunchi.\n\nYeh rashi ya toh 24 ghanton ke andar aapke order ke saath confirm ho jayegi, ya 2–5 business days mein svatah aapke khaate mein wapas aa jayegi. Aapko dobara bhugtan karne ki koi aavashyakta nahi hai.\n\nKal tak hum aapko antim sthiti ki jaankari denge.\n\nDhanyavaad,\nCustomer Support Team"
+      },
+      card_declined: {
+        empathetic: "Namaste " + name + " ji, checkout par dikkat ke liye sorry — balance hote hue bhi card decline ho toh bahut frustration hota hai, samajh sakta/sakti hoon. Maine check kiya: aapke bank ne " + amt + " ka card payment" + orderBitHi + " apni taraf se decline kiya hai (aksar card limit ya online-transaction setting ki wajah se hota hai). Koi paisa kata nahi hai.\n\nSabse asaan solution: maine aapko ek fresh payment link bheja hai — us par UPI se pay karne par card limit ki dikkat hi nahi aayegi. Aapka cart bilkul waisa hi saved hai.\n\nJab ready ho try kijiye, aur kuch bhi atke toh yahin message kar dijiye. Order hum pura karwa ke rahenge. 🙂",
+        short: "Namaste " + name + " ji, aapke bank ne " + amt + " ka card payment" + orderBitHi + " decline kar diya (aksar limit/online-setting ki wajah se) — paisa kata nahi hai. Fresh payment link bhej diya hai, us par UPI turant chalega. Cart saved hai. Phir bhi atke toh message kijiye! 🙂",
+        formal: "Namaste " + name + " ji,\n\nCheckout mein hui dikkat ke liye kshama karein. Aapka " + amt + " ka card payment" + orderBitHi + " aapke bank dwara decline kiya gaya hai, jo aam taur par transaction limit ya card par online transactions band hone ke kaaran hota hai. Aapke khaate se koi rashi nahi kati hai.\n\nHumne aapko ek surakshit payment link bheja hai jismein UPI ka vikalp bhi hai. Aapka cart surakshit rakha gaya hai.\n\nKoi aur sahayata chahiye toh batayein.\n\nDhanyavaad,\nCustomer Support Team"
+      },
+      netbanking_drop: {
+        empathetic: "Namaste " + name + " ji, iske liye sorry — netbanking page beech mein drop ho jana ek jaani-pehchani dikkat hai, ismein aapki koi galti nahi. Aapka " + amt + " ka payment" + orderBitHi + " isiliye pura nahi hua kyunki bank ka session expire ho gaya aur aap wapas hamari site par nahi aa paye.\n\nMain check kar raha/rahi hoon ki koi debit hua hai ya nahi. Agar hua hoga toh 3–7 business days mein auto-reverse ho jayega. Tab tak maine ek fresh payment link bheja hai — us par UPI netbanking se kahin zyada reliable hai, aur aapka cart saved hai.\n\nEk ghante ke andar main debit status confirm karke bata dunga/dungi.",
+        short: "Namaste " + name + " ji, sorry — bank ka netbanking session beech mein expire ho gaya" + orderBitHi + ", isiliye " + amt + " ka payment pura nahi hua. Main check kar raha/rahi hoon ki debit hua ya nahi (hua hoga toh 3–7 din mein auto-reverse). Fresh link bhej diya hai — UPI zyada smooth chalega. Ek ghante mein update dunga/dungi. 🙏",
+        formal: "Namaste " + name + " ji,\n\nBhugtan mein hui rukawat ke liye kshama karein. Aapka " + amt + " ka netbanking transaction" + orderBitHi + " bank session expire hone ke kaaran pura nahi ho saka.\n\nHum apne payment partner ke saath debit ki sthiti ki jaanch kar rahe hain. Yadi koi rashi kati hogi toh 3–7 business days mein svatah wapas aa jayegi. Order pura karne ke liye UPI vikalp sahit ek naya payment link bheja gaya hai.\n\nEk ghante ke andar hum sthiti ki pushti karenge.\n\nDhanyavaad,\nCustomer Support Team"
+      },
+      refund_delayed: {
+        empathetic: "Namaste " + name + " ji, aapka follow-up karna bilkul sahi hai, aur sorry ki aapko karna pada. Maine khud check kiya: aapka " + amt + " ka refund" + orderBitHi + " hamari taraf se bhej diya gaya hai aur abhi aapke bank ke paas hai, isiliye account mein dikh nahi raha.\n\nMain is message ke saath refund ka reference number (ARN) bhej raha/rahi hoon — aapka bank isse turant trace kar sakta hai. Zyada se zyada agle 2 business days mein paisa account mein aa jana chahiye.\n\nAgar tab tak na aaye toh yahin message kar dijiye, main usi din escalate kar dunga/dungi — aapko dobara follow-up nahi karna padega.",
+        short: "Namaste " + name + " ji, intezaar ke liye sorry. Aapka " + amt + " ka refund" + orderBitHi + " hamari taraf se ja chuka hai aur bank ke paas hai. ARN reference yahin bhej raha/rahi hoon taaki bank trace kar sake — 2 business days mein reflect ho jana chahiye. Na ho toh message kijiye, usi din escalate karunga/karungi. 🙏",
+        formal: "Namaste " + name + " ji,\n\nAapke dhairya ke liye dhanyavaad, aur deri ke liye kshama karein. Hum pushti karte hain ki aapka " + amt + " ka refund" + orderBitHi + " hamari taraf se process ho chuka hai aur vartaman mein aapke bank dwara posting ki pratiksha mein hai.\n\nIs refund ka ARN number sanlagn hai, jisse aapka bank credit ko trace kar sakta hai. Rashi do business days ke andar aapke khaate mein dikhne ki ummeed hai.\n\nYadi aisa na ho toh is email ka jawab dein, hum turant escalate karenge.\n\nDhanyavaad,\nCustomer Support Team"
+      },
+      duplicate_debit: {
+        empathetic: "Namaste " + name + " ji, aapka gussa bilkul jayaz hai — ek order" + orderBitHi + " ke liye " + amt + " do baar katna bilkul galat hai, aur iske liye main dil se sorry hoon.\n\nMaine dono transactions khud verify kiye hain: ek aapka asli payment hai, dusra duplicate capture ho gaya. Maine duplicate " + amt + " ka pura refund already initiate kar diya hai — 2–5 business days mein aapke account mein aa jayega, aur refund reference is message ke saath bhej raha/rahi hoon.\n\nAapko bank mein dispute karne ki koi zaroorat nahi hai. Jab tak paisa wapas nahi aa jata, main khud follow-up karta/karti rahunga/rahungi. Humein seedha batane ke liye dhanyavaad.",
+        short: "Namaste " + name + " ji, dil se sorry — ek order" + orderBitHi + " ke liye " + amt + " do baar kat gaya. Maine verify karke duplicate charge ka pura refund initiate kar diya hai; 2–5 business days mein aa jayega. Refund reference yahin bhej raha/rahi hoon. Bank dispute ki zaroorat nahi — paisa aane tak main follow-up karunga/karungi. 🙏",
+        formal: "Namaste " + name + " ji,\n\nKripya hamari haardik kshama sweekar karein. Ek hi order" + orderBitHi + " ke liye aapse " + amt + " do baar liya gaya, jo hamare payment system mein duplicate capture ke kaaran hua.\n\nHumne dono transactions ki jaanch karke duplicate charge ka pura refund initiate kar diya hai. Rashi 2–5 business days mein aapke khaate mein credit ho jayegi, aur refund reference aapke record ke liye sanlagn hai.\n\nAapko kuch bhi karne ki aavashyakta nahi hai. Credit pura hote hi hum pushti karenge.\n\nDhanyavaad,\nCustomer Support Team"
+      },
+      generic: {
+        empathetic: "Namaste " + name + " ji, is payment dikkat" + orderBitHi + " ke liye sorry — jab paisa aur order match na kare toh tension hona bilkul natural hai. Maine aapka case khud liya hai aur abhi apne payment partner ke saath aapke " + amt + " payment ki exact sthiti verify kar raha/rahi hoon.\n\n1 ghante ke andar main aapko clear jawab aur next step bata dunga/dungi — aapko peeche padne ki zaroorat nahi padegi. Dhanyavaad aapke patience ke liye. 🙏",
+        short: "Namaste " + name + " ji, sorry is dikkat ke liye. Main khud aapke " + amt + " payment" + orderBitHi + " ki sthiti check kar raha/rahi hoon aur 1 ghante mein clear next step bata dunga/dungi. 🙏",
+        formal: "Namaste " + name + " ji,\n\nSampark karne ke liye dhanyavaad, aur aapke " + amt + " payment" + orderBitHi + " se sambandhit asuvidha ke liye kshama karein.\n\nHum apne payment partner ke saath transaction ki sthiti ki jaanch kar rahe hain aur ek ghante ke andar parinaam aur agle kadam ki jaankari denge.\n\nDhanyavaad,\nCustomer Support Team"
+      }
+    };
+
+    var bank = lang === "hi" ? hi : en;
+    return (bank[k] || bank.generic)[tone];
+  }
+
+  /* ---------------- Rendering ---------------- */
+  function riskBand(risk){
+    if (risk >= 70) return { label:"High urgency", cls:"risk-high", color:"var(--red)", bg:"#e5484d" };
+    if (risk >= 45) return { label:"Medium urgency", cls:"risk-med", color:"var(--amber)", bg:"#f5a623" };
+    return { label:"Low urgency", cls:"risk-low", color:"var(--mint)", bg:"#12c48b" };
+  }
+
+  function render(result, animate){
+    state.current = result;
+    var p = result.pattern, band = riskBand(result.risk);
+    var box = $("result");
+    if (animate){ box.classList.remove("fade-in"); void box.offsetWidth; box.classList.add("fade-in"); }
+
+    $("rTitle").textContent = p.title;
+    $("rCause").textContent = p.cause;
+    $("rPattern").textContent = p.pattern;
+    $("outputLede").textContent =
+      inr(result.amount) + " · " + result.input.method +
+      (result.input.order ? " · " + result.input.order : "") +
+      " · " + (result.input.name || "Customer");
+
+    var f = $("rFactors"); f.innerHTML = "";
+    result.factors.forEach(function(x){
+      var s = document.createElement("span"); s.textContent = "⚑ " + x; f.appendChild(s);
+    });
+
+    $("rScore").textContent = result.risk;
+    var lbl = $("rScoreLabel");
+    lbl.textContent = band.label; lbl.className = "gauge-label " + band.cls;
+    var arc = $("gaugeArc");
+    arc.style.stroke = band.color;
+    arc.style.strokeDashoffset = String(170 - (170 * result.risk / 100));
+
+    $("mRecovery").textContent = result.recovery + "%";
+    $("mRecoveryBar").style.width = result.recovery + "%";
+    $("mRecoverySub").textContent = result.recovery >= 85 ? "very likely to stay if you act now"
+      : result.recovery >= 70 ? "likely to stay with a fast reply" : "at risk — speed matters here";
+    $("mConfidence").textContent = result.confidence + "%";
+    $("mConfidenceBar").style.width = result.confidence + "%";
+    $("mSla").textContent = result.sla;
+    $("mSlaSub").textContent = result.risk >= 70 ? "every hour of silence costs trust" : "reply within this window";
+    $("mWindow").textContent = p.window;
+    $("mChannel").textContent = "best channel: " + p.channel;
+
+    var ol = $("rActions"); ol.innerHTML = "";
+    p.actions.forEach(function(a, idx){
+      var li = document.createElement("li");
+      var when = document.createElement("span");
+      when.className = "when" + (idx === 0 && result.risk >= 70 ? " urgent" : "");
+      when.textContent = a[0];
+      var div = document.createElement("div");
+      var b = document.createElement("b"); b.textContent = a[1];
+      var s = document.createElement("span"); s.textContent = a[2];
+      div.appendChild(b); div.appendChild(s);
+      li.appendChild(when); li.appendChild(div);
+      ol.appendChild(li);
+    });
+
+    renderReply();
+  }
+
+  function renderReply(){
+    if (!state.current) return;
+    $("replyBox").textContent = replyFor(state.current, state.lang, state.tone);
+    $("tabEn").classList.toggle("active", state.lang === "en");
+    $("tabHi").classList.toggle("active", state.lang === "hi");
+    $("tabEn").setAttribute("aria-selected", state.lang === "en" ? "true" : "false");
+    $("tabHi").setAttribute("aria-selected", state.lang === "hi" ? "true" : "false");
+  }
+
+  function renderQueue(){
+    var list = $("queueList"); list.innerHTML = "";
+    var sorted = state.queue.slice().sort(function(a,b){ return b.risk - a.risk; });
+    if (!sorted.length){
+      var li = document.createElement("li");
+      li.style.cssText = "padding:18px 14px;color:var(--muted);font-weight:600";
+      li.textContent = "Queue is empty — analyse a complaint above and it will appear here, sorted by urgency.";
+      list.appendChild(li);
+    }
+    sorted.forEach(function(r){
+      var band = riskBand(r.risk);
+      var li = document.createElement("li");
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "queue-item";
+      btn.setAttribute("aria-label", "Reopen case: " + r.pattern.title + ", urgency " + r.risk);
+      var badge = document.createElement("span");
+      badge.className = "q-risk"; badge.style.background = band.bg; badge.textContent = r.risk;
+      var main = document.createElement("span"); main.className = "q-main";
+      var b = document.createElement("b"); b.textContent = r.pattern.title;
+      var small = document.createElement("small");
+      small.textContent = (r.input.name || "Customer") + " · " + r.input.method +
+        (r.input.order ? " · " + r.input.order : "") + " · recovery " + r.recovery + "%";
+      main.appendChild(b); main.appendChild(small);
+      var amt = document.createElement("span"); amt.className = "q-amt"; amt.textContent = inr(r.amount);
+      var sla = document.createElement("span"); sla.className = "q-sla"; sla.textContent = "SLA " + r.sla;
+      btn.appendChild(badge); btn.appendChild(main); btn.appendChild(amt); btn.appendChild(sla);
+      btn.addEventListener("click", function(){ loadInput(r.input); run(false); });
+      li.appendChild(btn); list.appendChild(li);
+    });
+    $("queueMeta").textContent = sorted.length
+      ? sorted.length + (sorted.length === 1 ? " case" : " cases") + " in this session · highest urgency first · tap to reopen"
+      : "Cases analysed in this demo session, highest urgency first.";
+  }
+
+  /* ---------------- Input handling ---------------- */
+  function readInput(){
+    return {
+      scenario: $("scenario").value,
+      method: state.method,
+      amount: Number($("amount").value) || 0,
+      name: $("custName").value.trim(),
+      order: $("orderId").value.trim(),
+      text: $("complaint").value.trim()
+    };
+  }
+  function loadInput(i){
+    $("scenario").value = i.scenario || "auto";
+    setMethod(i.method || "UPI");
+    $("amount").value = i.amount || "";
+    $("custName").value = i.name || "";
+    $("orderId").value = i.order || "";
+    $("complaint").value = i.text || "";
+  }
+  function setMethod(m){
+    state.method = m;
+    Array.prototype.forEach.call($("methods").children, function(b){
+      b.classList.toggle("active", b.getAttribute("data-method") === m);
+    });
+  }
+
+  var thinkingTimers = [];
+  function run(withThinking, addToQueue, scrollToOutput){
+    var input = readInput();
+    if (!input.text){ toast("Paste the customer’s complaint first — or tap a sample."); $("complaint").focus(); return; }
+    if (!input.amount){ toast("Add the payment amount so urgency can be scored."); $("amount").focus(); return; }
+
+    var btn = $("analyzeBtn"), think = $("thinking");
+    thinkingTimers.forEach(clearTimeout); thinkingTimers = [];
+
+    function finish(){
+      btn.disabled = false; btn.textContent = "Analyse & draft reply →";
+      think.classList.remove("on");
+      var result = analyse(input);
+      render(result, true);
+      if (addToQueue !== false){
+        var dupe = state.queue.some(function(q){
+          return q.input.text === input.text && q.amount === result.amount && q.key === result.key;
+        });
+        if (!dupe){ state.queue.push(result); renderQueue(); }
+      }
+      if (scrollToOutput !== false && window.innerWidth <= 900){
+        $("output").scrollIntoView({ behavior:"smooth", block:"start" });
+      }
+    }
+
+    if (!withThinking){ finish(); return; }
+    btn.disabled = true; btn.textContent = "Analysing…";
+    think.classList.add("on");
+    var steps = think.querySelectorAll("li");
+    steps.forEach(function(li){ li.className = ""; });
+    steps.forEach(function(li, idx){
+      thinkingTimers.push(setTimeout(function(){
+        steps.forEach(function(x, j){ x.className = j < idx ? "done" : (j === idx ? "now" : ""); });
+      }, idx * 260));
+    });
+    thinkingTimers.push(setTimeout(finish, steps.length * 260 + 220));
+  }
+
+  /* ---------------- Wire up ---------------- */
+  var samplesEl = $("samples");
+  SAMPLES.forEach(function(s, idx){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "sample" + (idx === 0 ? " active" : "");
+    b.innerHTML = "<b></b><small></small> · <small class='amt'></small>";
+    b.children[0].textContent = s.label;
+    b.children[1].textContent = s.sub;
+    b.children[2].textContent = inr(s.amount);
+    b.addEventListener("click", function(){
+      Array.prototype.forEach.call(samplesEl.children, function(x){ x.classList.remove("active"); });
+      b.classList.add("active");
+      loadInput(s);
+      run(true);
+    });
+    samplesEl.appendChild(b);
+  });
+
+  Array.prototype.forEach.call($("methods").children, function(b){
+    b.addEventListener("click", function(){ setMethod(b.getAttribute("data-method")); });
+  });
+  ["scenario","amount","custName","orderId","complaint"].forEach(function(id){
+    $(id).addEventListener("input", function(){
+      Array.prototype.forEach.call(samplesEl.children, function(x){ x.classList.remove("active"); });
+    });
+  });
+
+  $("analyzeBtn").addEventListener("click", function(){ run(true); });
+  $("complaint").addEventListener("keydown", function(e){
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") run(true);
+  });
+
+  $("tabEn").addEventListener("click", function(){ state.lang = "en"; renderReply(); });
+  $("tabHi").addEventListener("click", function(){ state.lang = "hi"; renderReply(); });
+  Array.prototype.forEach.call($("tones").children, function(b){
+    b.addEventListener("click", function(){
+      state.tone = b.getAttribute("data-tone");
+      Array.prototype.forEach.call($("tones").children, function(x){
+        x.classList.toggle("active", x === b);
+      });
+      renderReply();
+    });
+  });
+
+  $("copyReply").addEventListener("click", function(){
+    copyText($("replyBox").textContent,
+      (state.lang === "hi" ? "Hinglish" : "English") + " reply copied — ready to send ✓");
+  });
+  $("copyPlan").addEventListener("click", function(){
+    var r = state.current; if (!r) return;
+    var lines = [
+      "PayFix AI — action plan",
+      r.pattern.title + " · " + inr(r.amount) + " · " + r.input.method +
+        (r.input.order ? " · " + r.input.order : ""),
+      "Urgency: " + r.risk + "/100 (" + riskBand(r.risk).label + ") · Recovery probability: " +
+        r.recovery + "% · First-response SLA: " + r.sla,
+      "Root cause: " + r.pattern.cause,
+      "",
+      "Next best actions:"
+    ];
+    r.pattern.actions.forEach(function(a){ lines.push("• [" + a[0] + "] " + a[1] + " — " + a[2]); });
+    lines.push("", "Customer reply (" + (state.lang === "hi" ? "Hinglish" : "English") + "):",
+      replyFor(r, state.lang, state.tone));
+    copyText(lines.join("\n"), "Full action plan copied ✓");
+  });
+
+  $("clearQueue").addEventListener("click", function(){
+    state.queue = []; renderQueue(); toast("Queue cleared.");
+  });
+
+  /* Preload the first sample so the demo is alive on arrival (no scroll) */
+  run(false, true, false);
+})();
+</script>
+</body>
+</html>
